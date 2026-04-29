@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillRank — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #6366f1;
+      --primary-dark: #4f46e5;
+      --accent:       #f59e0b;
+      --success:      #10b981;
+      --danger:       #ef4444;
+      --warning:      #f59e0b;
+      --info:         #3b82f6;
+      --text:         #f1f5f9;
+      --muted:        #94a3b8;
+      --card-bg:      rgba(15,23,42,0.72);
+      --input-bg:     rgba(30,41,59,0.80);
+      --border:       rgba(148,163,184,0.18);
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%,  rgba(99,102,241,.35), transparent),
+        radial-gradient(ellipse 70% 50% at 80% 90%,  rgba(245,158,11,.22), transparent),
+        radial-gradient(ellipse 60% 80% at 60% 40%,  rgba(16,185,129,.12), transparent),
+        #0b1120;
+      overflow: hidden;
+    }
+
+    /* ── animated background blobs ── */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .4;
+      pointer-events: none;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    body::before {
+      width: 420px; height: 420px;
+      background: var(--primary);
+      top: -120px; left: -120px;
+    }
+    body::after {
+      width: 380px; height: 380px;
+      background: var(--accent);
+      bottom: -100px; right: -100px;
+      animation-delay: -7s;
+    }
+    @keyframes drift {
+      from { transform: translate(0,0)   scale(1); }
+      to   { transform: translate(40px,30px) scale(1.08); }
+    }
+
+    /* ── card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(440px, calc(100vw - 32px));
+      padding: 40px 36px 36px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      backdrop-filter: blur(24px) saturate(1.8);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.04) inset,
+        0 32px 80px rgba(0,0,0,.55);
+      animation: slideUp .5s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── brand ── */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+      box-shadow: 0 4px 16px rgba(99,102,241,.45);
+    }
+    .brand h1 { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .brand p  { font-size: 12px; color: var(--muted); }
+
+    /* ── tabs ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(30,41,59,.6);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font: 600 14px/1 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all .22s ease;
+      color: var(--muted);
+      background: transparent;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99,102,241,.4);
+    }
+
+    /* ── forms ── */
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    .form-grid { display: grid; gap: 16px; }
+    .form-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .field { display: grid; gap: 7px; }
+    .field label {
+      font-size: 13px; font-weight: 600;
+      color: var(--muted); letter-spacing: .03em;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: 15px/1.4 'Inter', sans-serif;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+      resize: none;
+    }
+    .field textarea { padding-top: 10px; }
+    .field input::placeholder,
+    .field textarea::placeholder { color: #475569; }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99,102,241,.22);
+    }
+
+    /* ── submit btn ── */
+    .btn-submit {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font: 700 16px/1 'Inter', sans-serif;
+      cursor: pointer;
+      letter-spacing: .02em;
+      transition: transform .18s ease, box-shadow .18s ease;
+      box-shadow: 0 6px 24px rgba(99,102,241,.4);
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(99,102,241,.55);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── flash messages ── */
+    .flash-list { list-style: none; margin-bottom: 20px; display: grid; gap: 8px; }
+    .flash-item {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      border-left: 3px solid;
+    }
+    .flash-danger  { background: rgba(239,68,68,.12);  border-color: var(--danger);  color: #fca5a5; }
+    .flash-success { background: rgba(16,185,129,.12); border-color: var(--success); color: #6ee7b7; }
+    .flash-warning { background: rgba(245,158,11,.12); border-color: var(--warning); color: #fcd34d; }
+    .flash-info    { background: rgba(59,130,246,.12); border-color: var(--info);    color: #93c5fd; }
+
+    /* ── divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 4px 0; color: var(--muted); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-mark">SR</div>
+      <div>
+        <h1>SkillRank</h1>
+        <p>User management platform</p>
+      </div>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for category, message in messages %}
+            <li class="flash-item flash-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+      <button id="tab-login"  class="tab-btn active" onclick="switchTab('login')"  role="tab" aria-selected="true">Sign In</button>
+      <button id="tab-signup" class="tab-btn"        onclick="switchTab('signup')" role="tab" aria-selected="false">Sign Up</button>
+    </div>
+
+    <!-- Login form -->
+    <div id="panel-login" class="form-panel active" role="tabpanel">
+      <form action="/login" method="POST" class="form-grid">
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input type="email" id="login-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-submit">Sign In →</button>
+      </form>
+    </div>
+
+    <!-- Sign-up form -->
+    <div id="panel-signup" class="form-panel" role="tabpanel">
+      <form action="/signup" method="POST" class="form-grid">
+        <div class="form-row">
+          <div class="field">
+            <label for="su-name">Full Name</label>
+            <input type="text" id="su-name" name="name" placeholder="Jane Doe" required>
+          </div>
+          <div class="field">
+            <label for="su-phone">Phone</label>
+            <input type="tel" id="su-phone" name="phone" placeholder="+91 9876543210">
+          </div>
+        </div>
+        <div class="field">
+          <label for="su-email">Email address</label>
+          <input type="email" id="su-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="su-password">Password</label>
+          <input type="password" id="su-password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="su-dob">Date of Birth</label>
+          <input type="date" id="su-dob" name="dob">
+        </div>
+        <div class="field">
+          <label for="su-bio">Short bio</label>
+          <textarea id="su-bio" name="bio" rows="2" placeholder="Tell us a little about yourself…"></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      ['login','signup'].forEach(t => {
+        document.getElementById('tab-'  + t).classList.toggle('active', t === tab);
+        document.getElementById('panel-'+ t).classList.toggle('active', t === tab);
+        document.getElementById('tab-'  + t).setAttribute('aria-selected', t === tab);
+      });
+    }
+    // auto-open signup tab if there's a signup error (URL hint)
+    if (location.search.includes('tab=signup')) switchTab('signup');
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillRank — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:           #0b1120;
+      --surface:      rgba(15,23,42,0.75);
+      --surface-hard: rgba(15,23,42,0.95);
+      --border:       rgba(148,163,184,0.12);
+      --primary:      #6366f1;
+      --primary-dark: #4f46e5;
+      --accent:       #f59e0b;
+      --success:      #10b981;
+      --danger:       #ef4444;
+      --text:         #f1f5f9;
+      --muted:        #94a3b8;
+      --admin-gold:   #f59e0b;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 70% 50% at 15%  5%,  rgba(99,102,241,.28), transparent),
+        radial-gradient(ellipse 55% 45% at 85% 95%,  rgba(245,158,11,.18), transparent),
+        var(--bg);
+    }
+
+    /* ── Sidebar ── */
+    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+    .sidebar {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; flex-direction: column;
+      background: rgba(7,15,31,0.9);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      padding: 28px 20px;
+      gap: 8px;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 14px;
+      box-shadow: 0 4px 14px rgba(99,102,241,.4);
+    }
+    .sidebar-brand h2 { font-size: 16px; font-weight: 800; }
+    .sidebar-brand p  { font-size: 11px; color: var(--muted); }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; border-radius: 10px;
+      color: var(--muted); font-size: 14px; font-weight: 600;
+      text-decoration: none;
+      transition: all .18s ease;
+    }
+    .nav-link:hover { background: rgba(99,102,241,.12); color: var(--text); }
+    .nav-link.active { background: rgba(99,102,241,.2); color: var(--primary); }
+    .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .admin-badge {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 10px;
+      background: rgba(245,158,11,.1);
+      border: 1px solid rgba(245,158,11,.2);
+    }
+    .admin-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--admin-gold), #d97706);
+      display: grid; place-items: center;
+      font-size: 13px; font-weight: 800; color: #000;
+    }
+    .admin-badge .name  { font-size: 13px; font-weight: 700; }
+    .admin-badge .label { font-size: 11px; color: var(--admin-gold); }
+
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+      color: #f87171; font-size: 14px; font-weight: 600;
+      text-decoration: none;
+      transition: background .18s ease;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.12); }
+
+    /* ── Main ── */
+    .main { padding: 32px 36px; overflow-y: auto; }
+
+    .page-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 16px;
+      margin-bottom: 28px;
+    }
+    .page-header h1 { font-size: 26px; font-weight: 800; }
+    .page-header p  { margin-top: 4px; color: var(--muted); font-size: 14px; }
+
+    /* ── Stat cards ── */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      padding: 22px 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      transition: transform .18s ease;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-icon { font-size: 24px; margin-bottom: 12px; }
+    .stat-val  { font-size: 32px; font-weight: 800; line-height: 1; }
+    .stat-label { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .stat-card.primary .stat-val { color: var(--primary); }
+    .stat-card.accent  .stat-val { color: var(--accent); }
+    .stat-card.success .stat-val { color: var(--success); }
+
+    /* ── Table panel ── */
+    .panel {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-header h2 { font-size: 17px; font-weight: 700; }
+    .count-badge {
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(99,102,241,.18);
+      color: #a5b4fc; font-size: 13px; font-weight: 700;
+    }
+
+    /* Search */
+    .search-wrap { padding: 16px 24px; border-bottom: 1px solid var(--border); }
+    .search-input {
+      width: 100%; max-width: 340px;
+      background: rgba(30,41,59,.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: 14px/1 'Inter', sans-serif;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+    }
+    .search-input::placeholder { color: #475569; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 13px 20px;
+      text-align: left;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(7,15,31,.5);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .14s ease;
+    }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody tr:hover { background: rgba(99,102,241,.06); }
+    td { padding: 14px 20px; vertical-align: middle; font-size: 14px; }
+
+    .user-cell { display: flex; align-items: center; gap: 12px; }
+    .avatar-img {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(99,102,241,.15);
+      border: 2px solid rgba(99,102,241,.3);
+      overflow: hidden;
+    }
+    .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+    .user-name  { font-weight: 700; font-size: 14px; }
+    .user-email { font-size: 12px; color: var(--muted); }
+
+    .role-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+    }
+    .role-admin { background: rgba(245,158,11,.15); color: var(--admin-gold); border: 1px solid rgba(245,158,11,.3); }
+    .role-user  { background: rgba(99,102,241,.12);  color: #a5b4fc; border: 1px solid rgba(99,102,241,.25); }
+
+    .empty-row td {
+      text-align: center; padding: 48px;
+      color: var(--muted); font-size: 15px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stats   { grid-template-columns: 1fr 1fr; }
+      .main    { padding: 20px; }
+    }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">SR</div>
+        <div>
+          <h2>SkillRank</h2>
+          <p>Management Console</p>
+        </div>
+      </div>
+
+      <a href="/admin"   class="nav-link active"><span class="nav-icon">👥</span> All Users</a>
+      <a href="/profile" class="nav-link"       ><span class="nav-icon">🪪</span> My Profile</a>
+
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <div class="admin-avatar">{{ admin_name[:1] | upper }}</div>
+          <div>
+            <div class="name">{{ admin_name }}</div>
+            <div class="label">⭐ Administrator</div>
+          </div>
+        </div>
+        <a href="/logout" class="logout-btn"><span>🚪</span> Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>User Directory</h1>
+          <p>Manage all registered accounts on the platform.</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card primary">
+          <div class="stat-icon">👤</div>
+          <div class="stat-val">{{ stats.total }}</div>
+          <div class="stat-label">Total users</div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val">{{ stats.admins }}</div>
+          <div class="stat-label">Administrators</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon">🆕</div>
+          <div class="stat-val" style="font-size:18px; padding-top:6px;">{{ stats.newest }}</div>
+          <div class="stat-label">Most recently joined</div>
+        </div>
+      </div>
+
+      <!-- Table panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>All Accounts</h2>
+          <span class="count-badge" id="visible-count">{{ all_users | length }} users</span>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            id="search-box"
+            class="search-input"
+            type="search"
+            placeholder="🔍  Search by name, email or phone…"
+            oninput="filterTable()"
+            aria-label="Search users"
+          >
+        </div>
+
+        <div class="table-wrap">
+          <table id="users-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Phone</th>
+                <th>Date of Birth</th>
+                <th>Bio</th>
+                <th>Role</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in all_users %}
+              <tr data-search="{{ u.name }} {{ u.email }} {{ u.phone }}">
+                <td>
+                  <div class="user-cell">
+                    <div class="avatar-img">
+                      <img src="{{ u.avatar_url }}" alt="{{ u.name }}" loading="lazy">
+                    </div>
+                    <div>
+                      <div class="user-name">{{ u.name }}</div>
+                      <div class="user-email">{{ u.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ u.phone or '—' }}</td>
+                <td>{{ u.dob or '—' }}</td>
+                <td style="max-width:220px; white-space:normal; color:var(--muted);">{{ u.bio or '—' }}</td>
+                <td>
+                  {% if u.role == 'admin' %}
+                    <span class="role-badge role-admin">⭐ Admin</span>
+                  {% else %}
+                    <span class="role-badge role-user">👤 User</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--muted); white-space:nowrap;">{{ u.created_at }}</td>
+              </tr>
+              {% else %}
+              <tr class="empty-row"><td colspan="6">No users in the database yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterTable() {
+      const q   = document.getElementById('search-box').value.toLowerCase();
+      const rows = document.querySelectorAll('#users-table tbody tr[data-search]');
+      let visible = 0;
+      rows.forEach(row => {
+        const match = row.dataset.search.toLowerCase().includes(q);
+        row.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      document.getElementById('visible-count').textContent = visible + ' user' + (visible !== 1 ? 's' : '');
+    }
+  </script>
+</body>
+</html>
